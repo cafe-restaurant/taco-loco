@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taco Loco — Fast Food Hay Nahda 2, Rabat</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #141414;
+    --bg3: #1a1a1a;
+    --orange: #FF6B00;
+    --gold: #FFD700;
+    --orange-light: #FF8C33;
+    --text: #f0f0f0;
+    --muted: #888;
+    --card-bg: #1c1c1c;
+    --border: rgba(255,107,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.1rem;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0 0.5rem;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.35rem 0.6rem;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover {
+    color: var(--orange);
+    background: rgba(255,107,0,0.08);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 2rem 4rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,107,0,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,215,0,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255,107,0,0.05) 0%, transparent 60%);
+  }
+
+  /* Animated grid */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,107,0,0.12);
+    border: 1px solid rgba(255,107,0,0.3);
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 0.4rem 1.2rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 18vw, 14rem);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #fff 0%, var(--orange) 40%, var(--gold) 70%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 0.8s 0.15s ease both;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 1rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-sub span {
+    color: var(--gold);
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .hero-badge {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hero-badge .dot {
+    width: 8px; height: 8px;
+    background: #00e676;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00e676;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .scroll-arrow {
+    width: 20px; height: 20px;
+    border-right: 2px solid var(--orange);
+    border-bottom: 2px solid var(--orange);
+    transform: rotate(45deg);
+    animation: bounce 1.5s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(5px); }
+  }
+
+  /* ─── MENU SECTION ─── */
+  .menu-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+  }
+
+  .menu-section {
+    margin-bottom: 5rem;
+    scroll-margin-top: 80px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.4rem 0.5rem 0.8rem;
+    border-radius: 100px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .section-badge .emoji { font-size: 1.5rem; }
+
+  /* Category color themes */
+  .badge-pizza   { background: rgba(255,50,50,0.12);  border: 1px solid rgba(255,50,50,0.25);  color: #ff6b6b; }
+  .badge-burger  { background: rgba(255,140,0,0.12);  border: 1px solid rgba(255,140,0,0.25);  color: #ffaa33; }
+  .badge-plats   { background: rgba(100,220,100,0.1); border: 1px solid rgba(100,220,100,0.2); color: #6ddc6d; }
+  .badge-tacos   { background: rgba(255,215,0,0.1);   border: 1px solid rgba(255,215,0,0.25);  color: var(--gold); }
+  .badge-sandwich{ background: rgba(100,180,255,0.1); border: 1px solid rgba(100,180,255,0.2); color: #7ec8ff; }
+  .badge-paninis { background: rgba(200,100,255,0.1); border: 1px solid rgba(200,100,255,0.2); color: #c87dff; }
+  .badge-pasticcio{background: rgba(255,107,0,0.12);  border: 1px solid rgba(255,107,0,0.25);  color: var(--orange); }
+  .badge-bocadillos{background:rgba(0,220,180,0.1);   border: 1px solid rgba(0,220,180,0.2);   color: #00dcb4; }
+  .badge-salades { background: rgba(120,255,120,0.1); border: 1px solid rgba(120,255,120,0.2); color: #7aff7a; }
+  .badge-desserts{ background: rgba(255,120,180,0.1); border: 1px solid rgba(255,120,180,0.2); color: #ff8ec8; }
+  .badge-jus     { background: rgba(255,200,50,0.1);  border: 1px solid rgba(255,200,50,0.2);  color: #ffcc33; }
+
+  /* ─── MENU GRID ─── */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .menu-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,0,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .menu-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,107,0,0.35);
+    box-shadow: 0 8px 24px rgba(255,107,0,0.1);
+  }
+  .menu-card:hover::before { opacity: 1; }
+
+  .item-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .price-tag {
+    background: linear-gradient(135deg, var(--orange), #ff8c33);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+  }
+  .price-tag sup {
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    opacity: 0.9;
+    vertical-align: super;
+  }
+
+  /* ─── BOCADILLO SPECIAL ─── */
+  .bocadillo-note {
+    background: rgba(0,220,180,0.06);
+    border: 1px solid rgba(0,220,180,0.15);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #6ecfc3;
+  }
+  .bocadillo-note strong { color: #00dcb4; }
+
+  /* ─── WHATSAPP BUTTON ─── */
+  .wa-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 200;
+    width: 58px; height: 58px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: waAppear 1s 1s ease both;
+  }
+  .wa-btn:hover {
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 8px 30px rgba(37,211,102,0.5);
+  }
+  .wa-btn svg { width: 30px; height: 30px; fill: #fff; }
+  .wa-pulse {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #25D366;
+    animation: waPulse 2s infinite;
+  }
+  @keyframes waPulse {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  @keyframes waAppear {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0a0a0a;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .footer-item .icon {
+    font-size: 1.1rem;
+  }
+  .footer-item a {
+    color: var(--orange-light);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-item a:hover { color: var(--gold); }
+
+  .footer-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    border-radius: 2px;
+    margin: 1.5rem auto;
+  }
+
+  .footer-copy {
+    color: #444;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 640px) {
+    .nav-logo { font-size: 1.3rem; }
+    .nav-links a { font-size: 0.65rem; padding: 0.3rem 0.5rem; }
+    .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .hero-title { letter-spacing: 2px; }
+  }
+
+  /* ─── DIVIDER BETWEEN SECTIONS ─── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin-bottom: 5rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-logo">Taco Loco ⭐⭐⭐</div>
+  <ul class="nav-links">
+    <li><a href="#pizza">🍕 Pizza</a></li>
+    <li><a href="#burger">🍔 Burger</a></li>
+    <li><a href="#tacos">🌮 Tacos</a></li>
+    <li><a href="#plats">🥘 Plats</a></li>
+    <li><a href="#sandwich">🥐 Sandwichs</a></li>
+    <li><a href="#paninis">🥖 Paninis</a></li>
+    <li><a href="#pasticcio">🫓 Pasticcio</a></li>
+    <li><a href="#bocadillos">🥖 Bocadillos</a></li>
+    <li><a href="#salades">🥗 Salades</a></li>
+    <li><a href="#desserts">🍮 Desserts</a></li>
+    <li><a href="#jus">🧃 Jus</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">🔥 Fast Food — Hay Nahda 2, Rabat</div>
+  <h1 class="hero-title">TACO<br>LOCO</h1>
+  <p class="hero-sub">Fast Food | <span>Hay Nahda 2, Rabat</span></p>
+  <div class="hero-badges">
+    <div class="hero-badge"><span class="dot"></span> Open 24/7</div>
+    <div class="hero-badge">⚡ Express Delivery</div>
+    <div class="hero-badge">📍 N 12, Hay Nahda 2</div>
+  </div>
+  <div class="hero-scroll">
+    <span>Menu</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ─── MENU ─── -->
+<div class="menu-container">
+
+  <!-- PIZZA -->
+  <section class="menu-section fade-in" id="pizza">
+    <div class="section-header">
+      <div class="section-badge badge-pizza"><span class="emoji">🍕</span> PIZZA</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Margarita</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Charcuterie</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Hot Dog</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Végétarienne</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Thon</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">4 Fromages</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">27<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">27<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Peperoni</span><span class="price-tag">27<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Fruits de Mer</span><span class="price-tag">32<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">4 Saisons</span><span class="price-tag">32<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- BURGER -->
+  <section class="menu-section fade-in" id="burger">
+    <div class="section-header">
+      <div class="section-badge badge-burger"><span class="emoji">🍔</span> BURGER</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Chicken</span><span class="price-tag">22<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- PLATS -->
+  <section class="menu-section fade-in" id="plats">
+    <div class="section-header">
+      <div class="section-badge badge-plats"><span class="emoji">🥘</span> PLATS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">30<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Brochettes Dinde</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">40<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- TACOS -->
+  <section class="menu-section fade-in" id="tacos">
+    <div class="section-header">
+      <div class="section-badge badge-tacos"><span class="emoji">🌮</span> TACOS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Hot Dog</span><span class="price-tag">30<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Nuggets</span><span class="price-tag">40<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Cordon Bleu</span><span class="price-tag">30<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet Crispy</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- SANDWICH -->
+  <section class="menu-section fade-in" id="sandwich">
+    <div class="section-header">
+      <div class="section-badge badge-sandwich"><span class="emoji">🥐</span> SANDWICHS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Hot Dog</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Thon</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Charcuterie</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">22<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet Crispy</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- PANINIS -->
+  <section class="menu-section fade-in" id="paninis">
+    <div class="section-header">
+      <div class="section-badge badge-paninis"><span class="emoji">🥖</span> PANINIS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Hot Dog</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Thon</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Charcuterie</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">22<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet Crispy</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">25<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- PASTICCIO -->
+  <section class="menu-section fade-in" id="pasticcio">
+    <div class="section-header">
+      <div class="section-badge badge-pasticcio"><span class="emoji">🫓</span> PASTICCIO</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">30<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Charcuterie</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Viande Hachée</span><span class="price-tag">32<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Fruits de Mer</span><span class="price-tag">35<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Tacoloco ⭐</span><span class="price-tag">40<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- BOCADILLOS -->
+  <section class="menu-section fade-in" id="bocadillos">
+    <div class="section-header">
+      <div class="section-badge badge-bocadillos"><span class="emoji">🥖</span> BOCADILLOS <span style="font-size:0.7rem;background:rgba(0,220,180,0.2);padding:0.1rem 0.5rem;border-radius:4px;vertical-align:middle;">NEW</span></div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" style="border-color:rgba(0,220,180,0.25);">
+        <span class="item-name">Toutes variétés</span>
+        <span class="price-tag">20<sup>Dhs</sup></span>
+      </div>
+    </div>
+    <div class="bocadillo-note">
+      <strong>🌿 Ingrédients :</strong> Laitue, tomate, oignon, cornichon, olive, carotte, thon
+    </div>
+  </section>
+
+  <!-- SALADES -->
+  <section class="menu-section fade-in" id="salades">
+    <div class="section-header">
+      <div class="section-badge badge-salades"><span class="emoji">🥗</span> SALADES</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Mexicaine</span><span class="price-tag">13<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Niçoise</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Poulet</span><span class="price-tag">27<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Riche</span><span class="price-tag">30<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- DESSERTS -->
+  <section class="menu-section fade-in" id="desserts">
+    <div class="section-header">
+      <div class="section-badge badge-desserts"><span class="emoji">🍮</span> DESSERTS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Yaourt</span><span class="price-tag">10<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Salade de Fruits</span><span class="price-tag">13<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+  <!-- JUS -->
+  <section class="menu-section fade-in" id="jus">
+    <div class="section-header">
+      <div class="section-badge badge-jus"><span class="emoji">🧃</span> JUS FRAIS</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="item-name">Jus d'Orange</span><span class="price-tag">12<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Jus de Citron</span><span class="price-tag">10<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Avocat – Lait</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Avocat – Orange</span><span class="price-tag">18<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Avocat – Fruits secs (lait)</span><span class="price-tag">18<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Avocat – Fruits secs (orange)</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Fraise – Lait</span><span class="price-tag">12<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Fraise – Orange</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Banane – Lait</span><span class="price-tag">10<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Banane – Orange</span><span class="price-tag">14<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Pomme – Orange</span><span class="price-tag">14<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Pomme – Lait</span><span class="price-tag">10<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Papaye</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Jus de Mangue</span><span class="price-tag">18<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Jus d'Ananas</span><span class="price-tag">18<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Panaché au Lait</span><span class="price-tag">15<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Panaché Orange</span><span class="price-tag">18<sup>Dhs</sup></span></div>
+      <div class="menu-card"><span class="item-name">Dragon Fruit 🐉</span><span class="price-tag">20<sup>Dhs</sup></span></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-logo">TACO LOCO</div>
+  <div class="footer-contacts">
+    <div class="footer-item">
+      <span class="icon">📸</span>
+      <a href="https://instagram.com/TACO_LOCO.58" target="_blank">@TACO_LOCO.58</a>
+    </div>
+    <div class="footer-item">
+      <span class="icon">💬</span>
+      <a href="https://wa.me/212628368233" target="_blank">0628 368 233</a>
+    </div>
+    <div class="footer-item">
+      <span class="icon">📍</span>
+      <span>N 12, Hay Nahda 2, à côté de Mosquée Rifi</span>
+    </div>
+    <div class="footer-item">
+      <span class="icon">🕐</span>
+      <span style="color: #6ddc6d;">Ouvert 24h/24 • 7j/7</span>
+    </div>
+  </div>
+  <div class="footer-divider"></div>
+  <p class="footer-copy">© 2025 TACO LOCO — Fast Food Rabat, Hay Nahda 2</p>
+</footer>
+
+<!-- ─── WHATSAPP BUTTON ─── -->
+<a class="wa-btn" href="https://wa.me/212628368233" target="_blank" title="Commander via WhatsApp">
+  <div class="wa-pulse"></div>
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+  </svg>
+</a>
+
+<script>
+  // ─── SCROLL ANIMATIONS ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ─── NAV ACTIVE LINK ───
+  const sections = document.querySelectorAll('.menu-section');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(a => {
+          a.style.color = '';
+          a.style.background = '';
+          if (a.getAttribute('href') === '#' + id) {
+            a.style.color = 'var(--orange)';
+            a.style.background = 'rgba(255,107,0,0.08)';
+          }
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => sectionObserver.observe(s));
+</script>
+</body>
+</html>
